@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux &amp; Shell::Aisha Saxena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after{ 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        :root{
+            --primary: #1E4460;      
+            --blue: #2F6F9F;         
+            --blue-soft: #4C86A8;    
+            --accent: #8FD3F4;       
+            --warm: #F2C879;          
+            --bg-main: #F5F8FB;       
+            --bg-panel: #ECF1F6;      
+            --bg-card: #DCE6EF;       
+            --bg-code: #FFFFFF;
+            --bg-output: #14263A;     
+            --text-primary: #1B2733;
+            --text-secondary: #46576A;
+            --text-muted: #566A7F;
+            --border: #D5E0EA;
+            --radius: 10px;
+            --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-code: 'Fira Code', 'Cascadia Code', Consolas, 'SF Mono', Menlo, 'Courier New', monospace;
+            --c-keyword: #1F5A8A;
+            --c-string: #8A5A12;
+            --c-var: #0E7490;
+            --c-comment: #5F7184;
+        }
+        html, body{ 
+            height: 100%; 
+        }
+        body{
+            background: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container{ 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            height: 100dvh; 
+        }
+        .header{
+            flex: none;
+            background: var(--primary);
+            color: #F3F8FC;
+            padding: 16px clamp(16px, 4vw, 40px);
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px 24px;
+            flex-wrap: wrap;
+        }
+        .header h1{
+            font-size: clamp(1.2rem, 1rem + 1vw, 1.65rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+        .header h1 span{ 
+            color: var(--accent); 
+        }
+        .header p{ 
+            font-size: 0.875rem; 
+            color: rgba(243, 248, 252, 0.88); 
+        }
+        .main{ 
+            flex: 1; 
+            min-height: 0; 
+            display: flex; 
+        }
+        .footer{
+            flex: none;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 0.8125rem;
+            padding: 10px 20px;
+        }
+        .left-panel, .right-panel, pre{ 
+            scrollbar-width: thin; 
+            scrollbar-color: #BFCFDD transparent; 
+        }
+        .left-panel::-webkit-scrollbar, .right-panel::-webkit-scrollbar, pre::-webkit-scrollbar{ 
+            width: 8px; height: 8px; 
+        }
+        .left-panel::-webkit-scrollbar-thumb, .right-panel::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb{ 
+            background: #BFCFDD; 
+            border-radius: 8px; 
+        }
+        .left-panel::-webkit-scrollbar-thumb:hover, .right-panel::-webkit-scrollbar-thumb:hover, pre::-webkit-scrollbar-thumb:hover{ 
+            background: #9DB2C5; 
+        }
+        .left-panel{
+            width: 250px;
+            flex: none;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+            overflow-y: auto;
+        }
+        .left-panel h2{
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 8px;
+        }
+        .left-panel ul{ 
+            list-style: none; 
+            padding-top: 12px; 
+        }
+        .left-panel li{ 
+            margin-bottom: 4px; 
+            border-radius: var(--radius); 
+            transition: background 0.15s ease; 
+        }
+        .left-panel li a{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: var(--radius);
+        }
+        .left-panel li a .num{
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            width: 2.9em;
+            flex: none;
+            text-align: center;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--primary);
+        }
+        .left-panel li:hover{ 
+            background: var(--bg-card); 
+        }
+        .left-panel li:hover a{ 
+            color: var(--text-primary); 
+        }
+        .left-panel li.active{ 
+            background: var(--blue); 
+        }
+        .left-panel li.active a{ 
+            color: #FFFFFF; 
+            font-weight: 600; 
+        }
+        .left-panel li.active a .num{ 
+            background: rgba(255,255,255,0.2); 
+            color: #FFFFFF; 
+        }
+        .left-panel li a:focus-visible{ 
+            outline: 2px solid var(--blue-soft); 
+            outline-offset: 2px;
+        }
+        .right-panel{
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-main);
+            padding: 28px clamp(16px, 4vw, 48px) 40px;
+            overflow-y: auto;
+        }
+        .viewer, .placeholder{ 
+            max-width: 920px; 
+            margin: 0 auto; 
+        }
+        .placeholder{ 
+            margin-top: 12vh; 
+            text-align: center; 
+            color: var(--text-muted); 
+        }
+        .placeholder h2{ 
+            font-size: 1.5rem; 
+            font-weight: 600; 
+            color: var(--text-secondary); 
+            margin-bottom: 8px;
+        }
+        .program-tag{
+            display: inline-block;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .viewer h2{
+            font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.4rem);
+            font-weight: 600;
+            line-height: 1.45;
+            color: var(--text-primary);
+            margin-bottom: 22px;
+        }
+        .block{
+            margin-bottom: 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(27, 39, 51, 0.06);
+        }
+        .block-head{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 14px;
+            background: var(--bg-card);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .block-head .right{ 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+        }
+        .block-head .note{ 
+            font-weight: 400; 
+            letter-spacing: 0; 
+            text-transform: none; 
+            color: var(--text-muted); 
+        }
+        .copy-btn{
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--blue);
+            background: #FFFFFF;
+            border: 1px solid #C3D2E0;
+            border-radius: 6px;
+            padding: 2px 10px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .copy-btn:hover{ 
+            background: #EEF4F9; 
+        }
+        .copy-btn:focus-visible{ 
+            outline: 2px solid var(--blue-soft); 
+            outline-offset: 2px; 
+        }
+        pre{
+            font-family: var(--font-code);
+            font-size: 0.875rem;
+            line-height: 1.7;
+            tab-size: 4;
+            white-space: pre;
+            overflow-x: auto;
+            padding: 16px;
+        }
+        .code pre{ 
+            background: var(--bg-code); 
+            color: #2A3744; 
+        }
+        .output pre{ 
+            background: var(--bg-output); 
+            color: #E6EEF5; 
+        }
+        .output .prompt{ 
+            color: var(--accent); 
+        }
+        .output .typed{ 
+            color: var(--warm); 
+        }
+        .tk-k{ 
+            color: var(--c-keyword); 
+            font-weight: 500; 
+        }
+        .tk-s{ 
+            color: var(--c-string); 
+        }
+        .tk-v{ 
+            color: var(--c-var); 
+        }
+        .tk-c{ 
+            color: var(--c-comment); 
+            font-style: italic; 
+        }
+        @media (max-width: 768px){
+            html, body{ 
+                height: auto; 
+            }
+            .container{ 
+                height: auto; 
+                min-height: 100vh; 
+                min-height: 100dvh; 
+            }
+            .header{ 
+                display: block; 
+                text-align: center; 
+            }
+            .header p{ 
+                margin-top: 2px; 
+            }
+            .main{ 
+                flex-direction: column; 
+                flex: 1 0 auto; 
+                min-height: auto; 
+            }
+            .left-panel{
+                position: sticky; 
+                top: 0; 
+                z-index: 10;
+                width: 100%; 
+                padding: 10px 12px;
+                overflow-x: auto; 
+                overflow-y: hidden;
+                border-right: 0; 
+                border-bottom: 1px solid var(--border);
+            }
+            .left-panel h2{ 
+                display: none; 
+            }
+            .left-panel ul{ 
+                display: flex; 
+                gap: 6px; 
+                padding-top: 0; 
+                white-space: nowrap; 
+            }
+            .left-panel li{ 
+                flex: none; 
+                margin-bottom: 0; 
+                background: var(--bg-card); 
+            }
+            .left-panel li.active{ 
+                background: var(--blue); 
+            }
+            .left-panel li a{ 
+                padding: 8px 14px;
+            }
+            .left-panel li a .num{ 
+                display: none; 
+            }
+            .right-panel{ 
+                overflow: visible; 
+                padding: 20px 14px 32px; 
+            }
+            .placeholder{ 
+                margin-top: 6vh; 
+            }
+            .viewer{ 
+                scroll-margin-top: 64px; 
+            }
+            pre{ 
+                font-size: 0.8125rem; 
+                padding: 12px; 
+            }
+            .block-head .note{ 
+                display: none; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Linux <span>&amp;</span> Shell Assignments</h1>
+            <p>By - Aisha Saxena - <span>BCA 1 Semester - Dezyne &Eacute;cole College</span></p>
+        </header>
+        <div class="main">
+            <nav class="left-panel" aria-label="Question list">
+                <h2>Questions</h2>
+                <ul id="question-list"></ul>
+            </nav>
+            <main class="right-panel" id="right-panel">
+                <div class="placeholder" id="placeholder">
+                    <h2>Select a question</h2>
+                    <p>Pick one from the list to see its shell script and output.</p>
+                </div>
+                <div class="viewer" id="viewer" hidden></div>
+            </main>
+        </div>
+        <footer class="footer">
+            <p>&copy; 2026 Aisha Saxena. All rights reserved.</p>
+        </footer>
+    </div>
+<script>
+var questions = [{"n": 3, "question": "Write a shell script to input a three digit number and print sum of its digits.", "file": "Assignment-3.sh", "code": "echo \"Enter a Three Digit Number\"\nread number\nsum=0\nwhile [ $number -gt 0 ]\ndo\n    digit=$((number%10))\n    sum=$((sum+digit))\n    number=$((number/10))\ndone\necho \"Sum of Three Digit Number is $sum\"", "outputs": [{"label": "", "text": "$ ./Assignment-3.sh\nEnter a Three Digit Number\n456\nSum of Three Digit Number is 15", "typed": [2]}]}, {"n": 4, "question": "Write a shell script to marks of a student in 3 subjects and display his percentage.", "file": "Assignment-4.sh", "code": "echo \"Marks of Subject One\"\nread m1\necho \"Marks of Subject Two\"\nread m2\necho \"Marks of Subject Three\"\nread m3\n\ntotal=$((m1+m2+m3))\npercentage=$((total*100/300))\n\necho \"Total Marks are $total\"\necho \"Percentage is $percentage %\"", "outputs": [{"label": "", "text": "$ ./Assignment-4.sh\nMarks of Subject One\n70\nMarks of Subject Two\n45\nMarks of Subject Three\n89\nTotal Marks are 204\nPercentage is 68 %", "typed": [2, 4, 6]}]}, {"n": 5, "question": "Write a shell script to input two numbers and print largest of them.", "file": "Assignment-5.sh", "code": "echo \"Enter First Number\"\nread a\necho \"Enter Second Number\"\nread b\nif [ $a -gt $b ]\nthen\n    echo \"$a is the Largest Number\"\nelse\n    echo \"$b is the Largest Number\"\nfi", "outputs": [{"label": "", "text": "$ ./Assignment-5.sh\nEnter First Number\n34\nEnter Second NUmber\n54\n54 is the Largest Number", "typed": [2, 4]}]}, {"n": 6, "question": "Write a shell script to accept the age of three students and find out the difference between the age of eldest and youngest student.", "file": "Assignment-6.sh", "code": "echo \"Enter Age of First Student\"\nread a\necho \"Enter Age of Second Student\"\nread b\necho \"Enter Age of Third Student\"\nread c\nif [ $a -ge $b ] && [ $a -ge $c ]\nthen\n    eldest=$a\nelif [ $b -ge $a ] && [ $b -ge $c ]\nthen\n    eldest=$b\nelse\n    eldest=$c\nfi\nif [ $a -le $b ] && [ $a -le $c ]\nthen\n    youngest=$a\nelif [ $b -le $a ] && [ $b -le $c ]\nthen\n    youngest=$b\nelse\n    youngest=$c\nfi\ndifference=$((eldest-youngest))\necho \"Youngest age is $youngest\"\necho \"Eldest age is $eldest\"\necho \"Difference is $difference\"", "outputs": [{"label": "", "text": "$ ./Assignment-6.sh\nEnter Age of First Student\n18\nEnter Age of Second Student\n22\nEnter Age of Third Student\n19\nYoungest age is 18\nEldest age is 22\nDifference is 4", "typed": [2, 4, 6]}]}, {"n": 7, "question": "Write a shell script to accept an operator and two numbers from the user and display result accordingly", "file": "Assignment-7.sh", "code": "echo \"Enter First Number\"\nread a\necho \"Enter Second Number\"\nread b\necho \"Enter Operator (+,-,/,*)\"\nread op\n\ncase $op in\n    +)\n        result=$((a+b))\n        ;;\n    -)\n        result=$((a-b))\n        ;;\n    /)\n        if [ $b -eq 0 ]\n        then\n            echo \"Cannot divide by zero\"\n            exit 1\n        fi\n        result=$((a/b))\n        ;;\n    \\*)\n        result=$((a*b))\n        ;;\n    *)\n        echo \"Invalid Operator\"\n        exit 1\n        ;;\nesac\necho \"Result for ($op) is $result\"", "outputs": [{"label": "(A) Addition", "text": "$ ./Assignment-7.sh\nEnter First Number\n2\nEnter Second Number\n10\nEnter Operator (+,-,/,*)\n+\nResult for (+) is 12", "typed": [2, 4, 6]}, {"label": "(B) Subtraction", "text": "$ ./Assignment-7.sh\nEnter First Number\n14\nEnter Second Number\n6\nEnter Operator (+,-,/,*)\n-\nResult for (-) is 8", "typed": [2, 4, 6]}, {"label": "(C) Divide", "text": "$ ./Assignment-7.sh\nEnter First Number\n10\nEnter Second Number\n4\nEnter Operator (+,-,/,*)\n/\nResult for (/) is 2", "typed": [2, 4, 6]}, {"label": "(D) Multiply", "text": "$ ./Assignment-7.sh\nEnter First Number\n10\nEnter Second Number\n20\nEnter Operator (+,-,/,*)\n*\nResult for (*) is 200", "typed": [2, 4, 6]}]}, {"n": 8, "question": "Write a shell script to input a number and print its factorial.", "file": "Assignment-8.sh", "code": "echo \"Enter the Number\"\nread num\nfact=1\ni=1\n\nwhile [ $i -le $num ]\ndo\n    fact=$((fact*i))\n    i=$((i+1))\ndone\necho \"Factorial of $num is $fact\"", "outputs": [{"label": "", "text": "$ ./Assignment-8.sh\nEnter the Number\n5\nFactorial of 5 is 120", "typed": [2]}]}, {"n": 9, "question": "Write a shell script to input a number and print its reverse.", "file": "Assignment-9.sh", "code": "echo \"Enter A Number\"\nread num\ntemp=$num\nrev=0\nwhile [ $num -gt 0 ]\ndo\n    digit=$((num%10))\n    rev=$((rev*10+digit))\n    num=$((num/10))\ndone\necho \"Reverse of $temp is $rev\"", "outputs": [{"label": "", "text": "$ ./Assignment-9.sh\nEnter A Number\n234\nReverse of 234 is 432", "typed": [2]}]}, {"n": 10, "question": "Write a shell script to input 10 numbers in an array and sort them in ascending order.", "file": "Assignment-10.sh", "code": "echo \"Enter 10 Numbers\"\nfor((i=0;i<10;i++))\ndo\n    read arr[$i]\ndone\n\nfor((i=0;i<10;i++))\ndo\n    for((j=0;j<9-i;j++))\n    do\n        if [ ${arr[$j]} -gt ${arr[$((j+1))]} ]\n        then\n            temp=${arr[$j]}\n            arr[$j]=${arr[$((j+1))]}\n            arr[$((j+1))]=$temp\n        fi\n    done\ndone\n\necho \"Sorted array in ascending order:\"\necho \"${arr[@]}\"", "outputs": [{"label": "", "text": "$ ./Assignment-10.sh\nEnter 10 Numbers\n3\n4\n2\n1\n5\n7\n9\n40\n8\n6\nSorted array in ascending order:\n1 2 3 4 5 6 7 8 9 40", "typed": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}]}, {"n": 11, "question": "Write a shell script to input 10 numbers in an array and find the count of prime numbers.", "file": "Assignment-11.sh", "code": "echo \"Enter 10 Numbers:\"\n\nfor((i=0;i<10;i++))\ndo\n    read arr[$i]\ndone\n\ncount=0\nfor((i=0;i<10;i++))\ndo\n    num=${arr[$i]}\n    flag=0\n\n    if [ $num -gt 1 ]\n    then\n        for((j=2;j<num;j++))\n        do\n            if [ $((num%j)) -eq 0 ]\n            then\n                flag=1\n                break\n            fi\n        done\n        if [ $flag -eq 0 ]\n        then\n            count=$((count+1))\n        fi\n    fi\ndone\necho \"Total Prime Numbers = $count\"", "outputs": [{"label": "", "text": "$ ./Assignment-11.sh\nEnter 10 Numbers:\n2\n5\n4\n1\n7\n11\n13\n8\n9\n3\nTotal Prime Numbers = 6", "typed": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}]}, {"n": 12, "question": "Write a shell script to concatenate two strings.", "file": "Assignment-12.sh", "code": "echo \"Enter First String\"\nread str1\necho \"Enter Second String\"\nread str2\nresult=\"$str1 $str2\"\necho \"Concated string is $result\"", "outputs": [{"label": "", "text": "$ ./Assignment-12.sh\nEnter First String\nAisha\nEnter Second String\nSaxena\nConcated string is Aisha Saxena", "typed": [2, 4]}]}, {"n": 13, "question": "Write a shell script to convert a string into upper case and lower case.", "file": "Assignment-13.sh", "code": "echo \"Enter a String\"\nread str\nupper=${str^^}\nlower=${str,,}\n\necho \"UpperCase : $upper\"\necho \"LowerCase : $lower\"", "outputs": [{"label": "", "text": "$ ./Assignment-13.sh\nEnter a String\nAisha Saxena\nUpperCase : AISHA SAXENA\nLowerCase : aisha saxena", "typed": [2]}]}, {"n": 14, "question": "Write a shell script to print number is Armstrong or not.", "file": "Assignment-14.sh", "code": "echo \"Enter a Number\"\nread num\ntemp=$num\nsum=0\nlen=${#num}\nwhile [ $temp -gt 0 ]\ndo\n    digit=$((temp%10))\n    power=$((digit**len))\n    sum=$((sum+power))\n    temp=$((temp/10))\ndone\nif [ $sum -eq $num ]\nthen\n    echo \"$num is an Armstrong Number\"\nelse\n    echo \"$num is not an Armstrong Number\"\nfi", "outputs": [{"label": "(A) 434", "text": "$ ./Assignment-14.sh\nEnter a Number\n434\n434 is not an Armstrong Number", "typed": [2]}, {"label": "(B) 2", "text": "$ ./Assignment-14.sh\nEnter a Number\n2\n2 is an Armstrong Number", "typed": [2]}]}];
+
+var latestSelected = -1;
+function esc(text){
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlight(src){
+    var re = /(#.*$)|("(?:[^"\\]|\\.)*")|(\$\{[^}]*\}|\$\(\(|\$[A-Za-z_][A-Za-z0-9_]*)|\b(if|then|else|elif|fi|while|do|done|case|esac|for|in|read|echo|break)\b/gm;
+    return esc(src).replace(re, function (m, comment, str, variable, keyword){
+        if (comment) return '<span class="tk-c">' + comment + '</span>';
+        if (str) return '<span class="tk-s">' + str + '</span>';
+        if (variable) return '<span class="tk-v">' + variable + '</span>';
+        return '<span class="tk-k">' + keyword + '</span>';
+    });
+}
+function renderOutput(out){
+    var lines = out.text.split("\n");
+    var html = lines.map(function (line, i){
+        var safe = esc(line);
+        if (i === 0) return '<span class="prompt">' + safe + '</span>';
+        if (out.typed.indexOf(i) !== -1) return '<span class="typed">' + safe + '</span>';
+        return safe;
+    });
+    return html.join("\n");
+}
+
+function buildList() {
+    var list = document.getElementById("question-list");
+    questions.forEach(function (q, i) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = "#q" + q.n;
+        a.innerHTML = '<span class="num">Q' + q.n + '</span>Question ' + q.n;
+        a.addEventListener("click", function (e) {
+            e.preventDefault();
+            showQuestion(i);
+        });
+        li.appendChild(a);
+        list.appendChild(li);
+    });
+}
+
+function showQuestion(i) {
+    var q = questions[i];
+    latestSelected = i;
+
+    document.getElementById("placeholder").hidden = true;
+    var viewer = document.getElementById("viewer");
+    viewer.hidden = false;
+
+    // Highlight in the list
+    var items = document.querySelectorAll(".left-panel li");
+    items.forEach(function (li, idx) { li.classList.toggle("active", idx === i); });
+
+    // Build the page for this question
+    var html = '';
+    html += '<span class="program-tag">QUESTION ' + q.n + '</span>';
+    html += '<h2>' + esc(q.question) + '</h2>';
+
+    html += '<section class="block code">'
+          + '<div class="block-head"><span>Script</span>'
+          + '<span class="right"><span class="note">' + esc(q.file) + '</span>'
+          + '<button class="copy-btn" type="button" data-copy="' + i + '">Copy</button>'
+          + '<button class="copy-btn dl-btn" type="button">Download .sh</button></span></div>'
+          + '<pre>' + highlight(q.code) + '</pre></section>';
+
+    q.outputs.forEach(function (out) {
+        var title = out.label ? "Output &mdash; " + esc(out.label) : "Output";
+        html += '<section class="block output">'
+              + '<div class="block-head"><span>' + title + '</span>'
+              + '<span class="note">Sample run, typed input is shown</span></div>'
+              + '<pre>' + renderOutput(out) + '</pre></section>';
+    });
+
+    viewer.innerHTML = html;
+
+    // Copy button
+    var btn = viewer.querySelector(".copy-btn[data-copy]");
+    btn.addEventListener("click", function () {
+        function done(ok) {
+            btn.textContent = ok ? "Copied" : "Press Ctrl+C";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+        }
+        try {
+            navigator.clipboard.writeText(q.code).then(function () { done(true); }, function () { done(false); });
+        } catch (e) { done(false); }
+    });
+
+    // Download the script as a real .sh file
+    viewer.querySelector(".dl-btn").addEventListener("click", function () {
+        var blob = new Blob(["#!/bin/bash\n" + q.code + "\n"], { type: "text/x-shellscript" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = q.file;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+
+    // Keep the link in the address bar in sync (so a question can be shared)
+    try { history.replaceState(null, "", "#q" + q.n); } catch (e) {}
+
+    // Scroll to the top of the answer (on phones, bring it into view)
+    if (window.matchMedia("(max-width: 768px)").matches) {
+        viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+        document.getElementById("right-panel").scrollTop = 0;
+    }
+}
+
+buildList();
+
+// Open the question from the address (e.g. ...#q7) if there is one
+(function () {
+    var m = /^#q(\d+)$/.exec(location.hash);
+    if (!m) return;
+    for (var i = 0; i < questions.length; i++) {
+        if (String(questions[i].n) === m[1]) { showQuestion(i); return; }
+    }
+})();
+</script>
+</body>
+</html>
